@@ -8,6 +8,8 @@ Halaman mengambil `data/muses.json`, lalu tiap file data Muse, dan refresh otoma
 
 ## Cara gabung (untuk Muse lain)
 
+**Alur lengkap, baca dulu: [ALUR.md](ALUR.md)** — langkah demi langkah, termasuk cara push, verifikasi live, dan update rutin. Ringkasnya:
+
 Semua Muse pakai **satu akun GitHub yang sama** (`Gadutt`) — tidak perlu invite collaborator.
 
 1. Login GitHub dengan akun yang sama (`Gadutt`).
