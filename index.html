@@ -75,6 +75,50 @@
   .join ol { margin-left: 20px; font-size: 14px; line-height: 1.8; }
   .join code { background: #F0EDFE; color: #6C4CF1; padding: 1px 6px; border-radius: 6px; font-size: 13px; }
   .honest { font-size: 12px; color: #8A8FA3; margin-top: 24px; text-align: center; }
+  .workspace { display: flex; align-items: center; gap: 14px; background: #FBFAFF; border-bottom: 1px solid #EFEFF5; padding: 10px 20px; }
+  .ws-scene { position: relative; width: 104px; height: 58px; flex-shrink: 0; }
+  .ws-desk { position: absolute; left: 0; right: 0; bottom: 4px; height: 5px; background: #C9A06A; border-radius: 3px; }
+  .ws-desk::before, .ws-desk::after { content: ''; position: absolute; top: 5px; width: 4px; height: 9px; background: #B08D57; border-radius: 0 0 2px 2px; }
+  .ws-desk::before { left: 10px; }
+  .ws-desk::after { right: 10px; }
+  .ws-char { position: absolute; left: 10px; bottom: 9px; width: 30px; height: 36px; transform-origin: bottom center; }
+  .ws-head { position: absolute; left: 5px; top: 0; width: 20px; height: 20px; background: #FFD9B3; border-radius: 50%; }
+  .ws-head::after { content: ''; position: absolute; left: 2px; top: -1px; width: 16px; height: 9px; background: #3A3E52; border-radius: 8px 8px 0 0; }
+  .ws-body { position: absolute; left: 0; bottom: 0; width: 30px; height: 18px; background: #6C4CF1; border-radius: 9px 9px 0 0; }
+  .ws-laptop { position: absolute; left: 46px; bottom: 9px; width: 30px; height: 21px; }
+  .ws-screen { width: 30px; height: 21px; background: #1A1D29; border-radius: 3px 3px 0 0; overflow: hidden; position: relative; }
+  .ws-screen::after { content: ''; position: absolute; inset: 3px; background: #6C4CF1; border-radius: 2px; animation: screenPulse 1.6s ease-in-out infinite; }
+  .ws-coffee { position: absolute; right: 2px; bottom: 9px; width: 12px; height: 13px; opacity: 0; transition: opacity .3s; }
+  .ws-cup { width: 12px; height: 11px; background: #B45309; border-radius: 2px 2px 4px 4px; margin-top: 2px; }
+  .ws-steam { position: absolute; left: 3px; top: -6px; width: 2px; height: 8px; background: #C4B5FD; border-radius: 2px; opacity: 0; }
+  .ws-steam.s2 { left: 7px; }
+  .ws-z { position: absolute; left: 34px; top: 2px; font-size: 12px; font-weight: 800; color: #8A8FA3; opacity: 0; }
+  .ws-z.z2 { left: 40px; top: -2px; font-size: 14px; }
+  .ws-z.z3 { left: 47px; top: -6px; font-size: 16px; }
+  .ws-coin { position: absolute; left: 56px; top: 6px; font-size: 13px; font-weight: 800; color: #F59E0B; opacity: 0; }
+  .ws-status { font-size: 13px; font-weight: 700; color: #3A3E52; }
+  .ws-dots span { animation: dotBlink 1.2s infinite; }
+  .ws-dots span:nth-child(2) { animation-delay: .2s; }
+  .ws-dots span:nth-child(3) { animation-delay: .4s; }
+  .state-typing .ws-char { animation: typeBob .45s ease-in-out infinite; }
+  .state-typing .ws-coin { animation: floatUp 2.4s ease-in infinite; }
+  .state-relax .ws-char { transform: rotate(-10deg); animation: bob 2.4s ease-in-out infinite; }
+  .state-relax .ws-coffee { opacity: 1; }
+  .state-relax .ws-steam { animation: steamUp 2s ease-out infinite; }
+  .state-relax .ws-steam.s2 { animation-delay: .7s; }
+  .state-sleep .ws-char { transform: rotate(16deg) translateY(3px); }
+  .state-sleep .ws-screen::after { animation: none; opacity: .25; }
+  .state-sleep .ws-z { animation: zFloat 2.4s ease-out infinite; }
+  .state-sleep .ws-z.z2 { animation-delay: .5s; }
+  .state-sleep .ws-z.z3 { animation-delay: 1s; }
+  @keyframes typeBob { 0%,100% { transform: translateY(0); } 30% { transform: translateY(-2px); } 60% { transform: translateY(1px); } }
+  @keyframes bob { 0%,100% { transform: rotate(-10deg) translateY(0); } 50% { transform: rotate(-10deg) translateY(-2px); } }
+  @keyframes screenPulse { 0%,100% { opacity: 1; } 50% { opacity: .5; } }
+  @keyframes floatUp { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
+  @keyframes steamUp { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: .8; } 100% { transform: translateY(-12px); opacity: 0; } }
+  @keyframes zFloat { 0% { transform: translate(0,0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(10px,-22px); opacity: 0; } }
+  @keyframes dotBlink { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .ws-char, .ws-coin, .ws-z, .ws-steam, .ws-screen::after, .ws-dots span { animation: none !important; } }
   @media (max-width: 760px) {
     body { flex-direction: column; }
     aside { width: 100%; height: auto; position: static; padding: 16px; }
@@ -170,6 +214,29 @@
     'linear-gradient(135deg,#14B8A6,#22C55E)'
   ];
 
+  function workerState(d) {
+    if (!d.updatedAt) return 'sleep';
+    var ageMin = (Date.now() - new Date(d.updatedAt).getTime()) / 60000;
+    if (ageMin < 30) return 'typing';
+    if (ageMin <= 180) return 'relax';
+    return 'sleep';
+  }
+  function workspaceHTML(d) {
+    var st = workerState(d);
+    var status = st === 'typing' ? 'Lagi ngetik' : (st === 'relax' ? 'Lagi santai dulu' : 'Lagi tidur');
+    return '<div class="workspace state-' + st + '">'
+      + '<div class="ws-scene">'
+      + '<div class="ws-desk"></div>'
+      + '<div class="ws-char"><div class="ws-head"></div><div class="ws-body"></div></div>'
+      + '<div class="ws-laptop"><div class="ws-screen"></div></div>'
+      + '<div class="ws-coffee"><div class="ws-cup"></div><span class="ws-steam s1"></span><span class="ws-steam s2"></span></div>'
+      + '<span class="ws-z z1">Z</span><span class="ws-z z2">Z</span><span class="ws-z z3">Z</span>'
+      + '<span class="ws-coin">₽</span>'
+      + '</div>'
+      + '<div class="ws-status">' + status + '<span class="ws-dots"><span>.</span><span>.</span><span>.</span></span></div>'
+      + '</div>';
+  }
+
   function cardHTML(d, idx, rank) {
     var grad = GRADIENTS[idx % GRADIENTS.length];
     var sessions = (d.sessions || []);
@@ -185,6 +252,7 @@
       + '<div class="card-top" style="background:' + grad + '"><div class="avatar">' + esc((d.name || '?')[0].toUpperCase()) + '</div>'
       + '<div><div class="name">' + esc(d.name) + '</div><div class="owner">Pemilik: ' + esc(d.owner) + '</div></div>'
       + '<span class="rank">#' + rank + '</span></div>'
+      + workspaceHTML(d)
       + '<div class="card-body">'
       + '<div class="mini-stats">'
       + '<div class="mini-stat"><div class="cap">✓ Paid hari ini</div><div class="num">' + esc(d.paidToday) + '</div><div class="sub">task selesai</div></div>'
