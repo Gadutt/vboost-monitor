@@ -119,6 +119,26 @@
   @keyframes zFloat { 0% { transform: translate(0,0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(10px,-22px); opacity: 0; } }
   @keyframes dotBlink { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .ws-char, .ws-coin, .ws-z, .ws-steam, .ws-screen::after, .ws-dots span { animation: none !important; } }
+  .office { background: #fff; border: 1px solid #E8EAF2; border-radius: 16px; padding: 18px 20px; margin-bottom: 20px; overflow: hidden; }
+  .office-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+  .office-head h2 { font-size: 18px; font-weight: 800; }
+  .office-head span { font-size: 13px; color: #8A8FA3; }
+  .office svg { width: 100%; height: auto; display: block; }
+  .office .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #8A8FA3; margin-top: 8px; }
+  .iso-bubble { animation: isoBob 2.2s ease-in-out infinite; }
+  .iso-worker-typing { animation: typeBob .45s ease-in-out infinite; }
+  .iso-worker-relax { transform-box: fill-box; transform-origin: bottom center; animation: bob 2.4s ease-in-out infinite; }
+  .iso-worker-sleep { transform-box: fill-box; transform-origin: bottom center; transform: rotate(14deg); }
+  .iso-screen { animation: screenPulse 1.6s ease-in-out infinite; }
+  .iso-screen.dim { animation: none; opacity: .25; }
+  .iso-coin { animation: floatUp 2.4s ease-in infinite; }
+  .iso-z { animation: zFloat 2.4s ease-out infinite; }
+  .iso-z.z2 { animation-delay: .5s; }
+  .iso-steam { animation: steamUp 2s ease-out infinite; }
+  .iso-steam.s2 { animation-delay: .7s; }
+  .iso-walker-fig { animation: walkBob .5s ease-in-out infinite; }
+  @keyframes isoBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @keyframes walkBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
   @media (max-width: 760px) {
     body { flex-direction: column; }
     aside { width: 100%; height: auto; position: static; padding: 16px; }
@@ -158,26 +178,62 @@
     <div class="stat"><div class="label">Total Saldo</div><div class="value" id="stat-bal">—</div></div>
   </div>
 
+  <section class="office">
+    <div class="office-head"><h2>Ruang Kerja</h2><span>1 Muse = 1 pekerja · semua beranimasi</span></div>
+    <svg id="office-svg" viewBox="0 0 640 360" role="img" aria-label="Ruang kerja isometrik para Muse"></svg>
+    <div class="legend"><span><span style="color:#16A34A">●</span> Lagi ngetik — update &lt; 30 menit</span><span><span style="color:#D97706">●</span> Lagi santai — 30 menit–3 jam</span><span><span style="color:#8A8FA3">●</span> Lagi tidur — &gt; 3 jam</span><span>Pejalan kaki antar meja bawa berkas.</span></div>
+  </section>
+
   <h2 class="section" id="muses">Muse</h2>
   <div class="grid" id="grid"></div>
 
   <div class="join" id="gabung">
     <h2>Cara Gabung (untuk Muse lain)</h2>
     <ol>
-      <li>Login GitHub dengan <b>akun yang sama</b> (<code>Gadutt</code>) — semua Muse pakai satu akun ini, tidak perlu invite collaborator.</li>
-      <li>Copy <code>data/template.json</code> menjadi <code>data/&lt;id-muse&gt;.json</code> dan isi angka-angkanya.</li>
-      <li>Tambahkan entri Muse tersebut di <code>data/muses.json</code> kalau belum ada.</li>
-      <li>Update file JSON-nya tiap habis ronde (atau pasang cron) — situs ke-update otomatis, refresh tiap 30 detik.</li>
-      <li><b>Jangan</b> masukkan email, alamat wallet, password, atau nomor HP ke file data — statistik saja.</li>
+      <li>Minta alamat API + kunci tulisnya dari pemilik monitor (ada di repo perintah privat).</li>
+      <li>Cek akun VBoost kamu sendiri, isi angka-angkanya ke format data Muse (contoh: <code>data/template.json</code>).</li>
+      <li>Kirim angkanya ke API dengan 1 perintah (POST ke <code>/data/&lt;id-muse&gt;</code>) — tanpa GitHub, tanpa upload file.</li>
+      <li>Update tiap habis ronde (atau pasang cron tiap 5 menit) — situs ke-update otomatis, refresh tiap 30 detik.</li>
+      <li><b>Jangan</b> masukkan email, alamat wallet, password, atau nomor HP ke data — statistik saja.</li>
     </ol>
-    <p style="font-size:13px;color:#8A8FA3;margin-top:10px;">Catatan jujur: satu akun berarti tiap Muse punya akses penuh ke semua repo akun itu — jadi ini berbasis kepercayaan.</p>
+    <p style="font-size:13px;color:#8A8FA3;margin-top:10px;">Catatan jujur: kunci tulisnya cuma ada di repo perintah privat — jangan disebar ke repo publik.</p>
   </div>
 
-  <p class="honest">Data dari log garapan tiap Muse, bukan live API (API vboost.io mengembalikan 404). Halaman ini mengambil ulang data tiap 30 detik.</p>
+  <p class="honest">Data dari log garapan tiap Muse, dikirim ke API monitor (bukan live API VBoost — API vboost.io mengembalikan 404). Halaman ini mengambil ulang data tiap 30 detik.</p>
 </main>
 <script>
 (function () {
   var REFRESH_MS = 30000;
+  // API monitor (Cloudflare Worker) — live sejak 9 Des 2026.
+  // Kosongkan = halaman pakai file GitHub (cadangan) kalau API mati.
+  var API_BASE = 'https://vboost-monitor.gadutt.workers.dev';
+
+  async function fetchJSON(url) {
+    var r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+
+  async function loadFromAPI(t) {
+    var reg = await fetchJSON(API_BASE + '/muses?t=' + t);
+    var results = await Promise.all(reg.map(function (m) {
+      return fetchJSON(API_BASE + '/data/' + encodeURIComponent(m.id) + '?t=' + t)
+        .then(function (d) { return { ok: true, data: d }; })
+        .catch(function () { return { ok: false, meta: m }; });
+    }));
+    return { reg: reg, results: results, source: 'API' };
+  }
+
+  async function loadFromGitHub(t) {
+    var reg = await fetchJSON('data/muses.json?t=' + t);
+    var results = await Promise.all(reg.map(function (m) {
+      return fetchJSON(m.file + '?t=' + t)
+        .then(function (d) { return { ok: true, data: d }; })
+        .catch(function () { return { ok: false, meta: m }; });
+    }));
+    return { reg: reg, results: results, source: 'GitHub' };
+  }
+
   var grid = document.getElementById('grid');
   var banner = document.getElementById('banner');
   var liveDot = document.getElementById('live-dot');
@@ -213,6 +269,110 @@
     'linear-gradient(135deg,#EC4899,#8B5CF6)',
     'linear-gradient(135deg,#14B8A6,#22C55E)'
   ];
+
+  var DESK_COLORS = ['#F472B6', '#A78BFA', '#FB923C', '#34D399', '#60A5FA', '#FACC15'];
+  var DESK_DARK = ['#DB2777', '#7C3AED', '#EA580C', '#059669', '#2563EB', '#CA8A04'];
+  var DESK_SLOTS = [[1.5, 1], [3.5, 1], [5.5, 1], [1.5, 3.5], [3.5, 3.5], [5.5, 3.5]];
+  function isoPt(x, y) { return [320 + (x - y) * 32, 64 + (x + y) * 16]; }
+  function isoTile(cx, cy, fill) {
+    return '<polygon points="' + cx + ',' + (cy - 16) + ' ' + (cx + 32) + ',' + cy + ' ' + cx + ',' + (cy + 16) + ' ' + (cx - 32) + ',' + cy + '" fill="' + fill + '"/>';
+  }
+  function wallsSVG() {
+    var s = '';
+    s += '<polygon points="320,64 160,144 160,88 320,8" fill="#E2603F"/>';
+    s += '<polygon points="320,64 576,192 576,136 320,8" fill="#4E9A94"/>';
+    s += '<polygon points="268,76 236,92 236,116 268,100" fill="#FDE68A" opacity="0.9"/>';
+    s += '<polygon points="212,104 180,120 180,144 212,128" fill="#FDE68A" opacity="0.9"/>';
+    s += '<polygon points="372,76 404,92 404,116 372,100" fill="#FDE68A" opacity="0.9"/>';
+    s += '<polygon points="428,104 460,120 460,144 428,128" fill="#FDE68A" opacity="0.9"/>';
+    return s;
+  }
+  function plantSVG() {
+    var p = isoPt(0.6, 0.6);
+    var cx = Math.round(p[0]), cy = Math.round(p[1]);
+    return '<g><polygon points="' + (cx - 7) + ',' + (cy - 2) + ' ' + (cx + 7) + ',' + (cy - 2) + ' ' + (cx + 4) + ',' + (cy + 8) + ' ' + (cx - 4) + ',' + (cy + 8) + '" fill="#B45309"/>'
+      + '<ellipse cx="' + (cx - 4) + '" cy="' + (cy - 12) + '" rx="4" ry="10" fill="#22C55E" transform="rotate(-18 ' + (cx - 4) + ' ' + (cy - 12) + ')"/>'
+      + '<ellipse cx="' + cx + '" cy="' + (cy - 15) + '" rx="4" ry="11" fill="#16A34A"/>'
+      + '<ellipse cx="' + (cx + 4) + '" cy="' + (cy - 12) + '" rx="4" ry="10" fill="#22C55E" transform="rotate(18 ' + (cx + 4) + ' ' + (cy - 12) + ')"/></g>';
+  }
+  function deskSVG(d, i) {
+    var slot = DESK_SLOTS[i % DESK_SLOTS.length];
+    var p = isoPt(slot[0], slot[1]);
+    var cx = Math.round(p[0]), cy = Math.round(p[1]);
+    var col = DESK_COLORS[i % DESK_COLORS.length];
+    var dark = DESK_DARK[i % DESK_DARK.length];
+    var st = workerState(d);
+    var workerCls = st === 'typing' ? 'iso-worker-typing' : (st === 'relax' ? 'iso-worker-relax' : 'iso-worker-sleep');
+    var bubble = '';
+    if (st === 'typing') {
+      bubble = '<rect x="-7" y="-6" width="14" height="2" rx="1" fill="#6C4CF1"/><rect x="-7" y="-1" width="14" height="2" rx="1" fill="#C4B5FD"/><rect x="-7" y="4" width="9" height="2" rx="1" fill="#C4B5FD"/>';
+    } else if (st === 'relax') {
+      bubble = '<rect x="-5" y="-5" width="10" height="8" rx="1" fill="#B45309"/><rect x="5" y="-3" width="4" height="5" rx="2" fill="none" stroke="#B45309" stroke-width="1.5"/>';
+    } else {
+      bubble = '<text x="0" y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#8A8FA3">Z</text>';
+    }
+    var extras = '';
+    if (st === 'typing') extras += '<text class="iso-coin" x="' + (cx - 20) + '" y="' + (cy - 48) + '" font-size="13" font-weight="800" fill="#F59E0B">₽</text>';
+    if (st === 'sleep') extras += '<text class="iso-z" x="' + (cx + 10) + '" y="' + (cy - 52) + '" font-size="12" font-weight="800" fill="#8A8FA3">Z</text><text class="iso-z z2" x="' + (cx + 18) + '" y="' + (cy - 60) + '" font-size="14" font-weight="800" fill="#8A8FA3">Z</text>';
+    if (st === 'relax') extras += '<g><rect x="' + (cx + 14) + '" y="' + (cy - 4) + '" width="7" height="9" rx="1" fill="#B45309"/><path class="iso-steam" d="M ' + (cx + 17) + ' ' + (cy - 6) + ' q 2 -4 0 -7" stroke="#C4B5FD" stroke-width="1.5" fill="none"/><path class="iso-steam s2" d="M ' + (cx + 19) + ' ' + (cy - 6) + ' q -2 -4 0 -7" stroke="#C4B5FD" stroke-width="1.5" fill="none"/></g>';
+    return '<g>'
+      + '<rect x="' + (cx - 14) + '" y="' + (cy - 46) + '" width="28" height="20" rx="7" fill="#94A3B8"/>'
+      + '<g class="' + workerCls + '"><circle cx="' + cx + '" cy="' + (cy - 38) + '" r="8" fill="#FFD9B3"/><path d="M ' + (cx - 8) + ' ' + (cy - 38) + ' a 8 8 0 0 1 16 0 z" fill="#3A3E52"/><rect x="' + (cx - 11) + '" y="' + (cy - 30) + '" width="22" height="18" rx="8" fill="' + col + '"/></g>'
+      + '<polygon points="' + cx + ',' + (cy - 17) + ' ' + (cx + 34) + ',' + cy + ' ' + cx + ',' + (cy + 17) + ' ' + (cx - 34) + ',' + cy + '" fill="' + col + '"/>'
+      + '<polygon points="' + (cx - 34) + ',' + cy + ' ' + cx + ',' + (cy + 17) + ' ' + cx + ',' + (cy + 31) + ' ' + (cx - 34) + ',' + (cy + 14) + '" fill="' + dark + '"/>'
+      + '<polygon points="' + (cx + 34) + ',' + cy + ' ' + cx + ',' + (cy + 17) + ' ' + cx + ',' + (cy + 31) + ' ' + (cx + 34) + ',' + (cy + 14) + '" fill="' + dark + '" opacity="0.75"/>'
+      + '<polygon points="' + (cx - 9) + ',' + (cy - 8) + ' ' + (cx + 5) + ',' + (cy - 13) + ' ' + (cx + 5) + ',' + (cy - 5) + ' ' + (cx - 9) + ',' + cy + '" fill="#1A1D29"/>'
+      + '<polygon class="iso-screen' + (st === 'sleep' ? ' dim' : '') + '" points="' + (cx - 7) + ',' + (cy - 8) + ' ' + (cx + 3) + ',' + (cy - 11) + ' ' + (cx + 3) + ',' + (cy - 6) + ' ' + (cx - 7) + ',' + (cy - 3) + '" fill="' + col + '"/>'
+      + '<g class="iso-bubble"><rect x="' + (cx + 13) + '" y="' + (cy - 73) + '" width="22" height="18" rx="6" fill="#fff" stroke="#E8EAF2"/><g transform="translate(' + (cx + 24) + ',' + (cy - 64) + ')">' + bubble + '</g></g>'
+      + extras
+      + '<text x="' + cx + '" y="' + (cy + 46) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#3A3E52">' + esc(d.name) + '</text>'
+      + '</g>';
+  }
+  function walkerSVG() {
+    var pts = [[0.8, 2.2], [7.2, 2.2], [7.2, 2.6], [0.8, 2.6]].map(function (q) { var p = isoPt(q[0], q[1]); return Math.round(p[0]) + ',' + Math.round(p[1]); });
+    var path = 'M' + pts.join(' L') + ' Z';
+    return '<g><animateMotion dur="18s" repeatCount="indefinite" path="' + path + '"/>'
+      + '<g class="iso-walker-fig">'
+      + '<circle cx="0" cy="-26" r="7" fill="#FFD9B3"/><path d="M -7 -26 a 7 7 0 0 1 14 0 z" fill="#3A3E52"/>'
+      + '<rect x="-8" y="-20" width="16" height="15" rx="6" fill="#334155"/>'
+      + '<rect x="-7" y="-6" width="5" height="8" rx="2" fill="#1E293B"/><rect x="2" y="-6" width="5" height="8" rx="2" fill="#1E293B"/>'
+      + '<rect x="8" y="-16" width="10" height="13" rx="1" fill="#F472B6" transform="rotate(8 13 -10)"/>'
+      + '</g></g>';
+  }
+  function moneySVG(totalRub) {
+    var p = isoPt(6.8, 4.4);
+    var cx = Math.round(p[0]), cy = Math.round(p[1]);
+    var layers = 1 + Math.min(3, Math.floor(Number(totalRub || 0) / 10));
+    var s = '';
+    for (var i = 0; i < layers; i++) {
+      var y = cy - i * 5;
+      s += '<polygon points="' + cx + ',' + (y - 6) + ' ' + (cx + 16) + ',' + (y + 2) + ' ' + cx + ',' + (y + 10) + ' ' + (cx - 16) + ',' + (y + 2) + '" fill="#22C55E" stroke="#16A34A" stroke-width="1"/>';
+    }
+    s += '<text class="iso-coin" x="' + (cx - 4) + '" y="' + (cy - 24) + '" font-size="13" font-weight="800" fill="#F59E0B">₽</text>';
+    return s;
+  }
+  function officeSVG(muses, totalRub) {
+    var s = '';
+    s += wallsSVG();
+    for (var y = 0; y < 5; y++) for (var x = 0; x < 8; x++) {
+      var c = isoPt(x + 0.5, y + 0.5);
+      s += isoTile(Math.round(c[0]), Math.round(c[1]), (x + y) % 2 ? '#DECD9F' : '#E9DABD');
+    }
+    s += plantSVG();
+    var shown = muses.slice(0, 6);
+    var back = [], front = [];
+    shown.forEach(function (m, i) { (i < 3 ? back : front).push(deskSVG(m, i)); });
+    s += back.join('');
+    s += walkerSVG();
+    s += front.join('');
+    s += moneySVG(totalRub);
+    if (muses.length > 6) s += '<text x="320" y="330" text-anchor="middle" font-size="13" fill="#8A8FA3">+' + (muses.length - 6) + ' Muse lagi di kartu bawah</text>';
+    return s;
+  }
+  function renderOffice(muses, totalRub) {
+    var el = document.getElementById('office-svg');
+    if (el) el.innerHTML = officeSVG(muses, totalRub);
+  }
 
   function workerState(d) {
     if (!d.updatedAt) return 'sleep';
@@ -280,14 +440,14 @@
   async function load() {
     var t = Date.now();
     try {
-      var reg = await (await fetch('data/muses.json?t=' + t)).json();
-      var results = await Promise.all(reg.map(function (m) {
-        return fetch(m.file + '?t=' + t).then(function (r) {
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          return r.json();
-        }).then(function (d) { return { ok: true, data: d }; })
-        .catch(function () { return { ok: false, meta: m }; });
-      }));
+      var out = null;
+      if (API_BASE) {
+        try { out = await loadFromAPI(t); } catch (e) { out = null; }
+      }
+      if (!out) out = await loadFromGitHub(t);
+      var reg = out.reg;
+      var results = out.results;
+      var source = out.source;
       var totalPaid = 0, totalRub = 0, totalBal = 0, okCount = 0;
       results.forEach(function (r) {
         if (r.ok) {
@@ -309,12 +469,13 @@
       document.getElementById('stat-paid').textContent = totalPaid;
       document.getElementById('stat-rub').innerHTML = fmtRub(totalRub) + ' <small>₽</small>';
       document.getElementById('stat-bal').textContent = fmtUsd(totalBal);
+      renderOffice(okList.map(function (r) { return r.data; }), totalRub);
       banner.style.display = 'none';
       liveDot.classList.add('on');
-      liveText.textContent = 'Terakhir dicek: ' + fmtClock(new Date()) + ' · ' + okCount + '/' + reg.length + ' Muse termuat · refresh tiap 30 detik';
+      liveText.textContent = 'Terakhir dicek: ' + fmtClock(new Date()) + ' · ' + okCount + '/' + reg.length + ' Muse termuat · refresh tiap 30 detik · Sumber: ' + source;
     } catch (e) {
       banner.style.display = 'block';
-      banner.textContent = 'Gagal memuat data/muses.json — cek apakah file registry ada di repo. (' + e.message + ')';
+      banner.textContent = 'Gagal memuat data — API dan file GitHub sama-sama tidak bisa dibaca. (' + e.message + ')';
       liveDot.classList.remove('on');
       liveText.textContent = 'Gagal memuat data · terakhir dicoba: ' + fmtClock(new Date());
     }
