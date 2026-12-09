@@ -4,41 +4,46 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VBoost Monitor — Multi-Muse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #F6F7FB; color: #1A1D29; display: flex; min-height: 100vh; }
+  body { font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #E9E7F7; color: #101828; display: flex; min-height: 100vh; }
   a { color: #6C4CF1; text-decoration: none; }
-  aside { width: 230px; background: #fff; border-right: 1px solid #E8EAF2; padding: 24px 16px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; }
+  aside { width: 230px; background: #fff; border-right: 1px solid #E4E2F2; padding: 24px 16px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; }
   .logo { font-size: 20px; font-weight: 800; color: #6C4CF1; margin-bottom: 4px; }
   .logo-sub { font-size: 12px; color: #8A8FA3; margin-bottom: 28px; }
   .nav-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #8A8FA3; text-transform: uppercase; margin: 0 8px 8px; }
   aside nav a { display: block; padding: 10px 12px; border-radius: 10px; color: #3A3E52; font-size: 14px; font-weight: 600; margin-bottom: 2px; }
-  aside nav a:hover, aside nav a.active { background: #F0EDFE; color: #6C4CF1; }
+  aside nav a:hover { background: #F4F3FB; color: #101828; }
+  aside nav a.active { background: #D7F74B; color: #101828; }
   main { flex: 1; min-width: 0; padding: 24px 28px 40px; }
-  .hero { background: linear-gradient(135deg, #6C4CF1, #8B5CF6); color: #fff; border-radius: 16px; padding: 24px 28px; margin-bottom: 20px; }
+  .hero { background: #101828; color: #fff; border-radius: 20px; padding: 24px 28px; margin-bottom: 20px; }
   .hero h1 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
   .hero p { font-size: 14px; opacity: .9; }
   .live-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; font-weight: 600; }
   .live-dot { width: 10px; height: 10px; border-radius: 50%; background: #FF4D4F; display: inline-block; }
   .live-dot.on { background: #22C55E; box-shadow: 0 0 0 4px rgba(34,197,94,.25); }
-  .live-badge { background: #FF4D4F; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .06em; padding: 3px 8px; border-radius: 999px; }
+  .live-badge { background: #D7F74B; color: #101828; font-size: 11px; font-weight: 800; letter-spacing: .06em; padding: 3px 8px; border-radius: 999px; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
-  .stat { background: #fff; border: 1px solid #E8EAF2; border-radius: 14px; padding: 16px 18px; }
+  .stat { background: #fff; border: 1px solid #E4E2F2; border-radius: 20px; padding: 16px 18px; box-shadow: 0 2px 10px rgba(16,24,40,.05); }
   .stat .label { font-size: 12px; color: #8A8FA3; font-weight: 600; margin-bottom: 6px; }
-  .stat .value { font-size: 24px; font-weight: 800; }
+  .stat .value { font-size: 28px; font-weight: 800; }
   .stat .value small { font-size: 14px; color: #8A8FA3; font-weight: 600; }
   h2.section { font-size: 18px; font-weight: 800; margin: 8px 0 14px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
-  .card { background: #fff; border: 1px solid #E8EAF2; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(26,29,41,.06); transition: transform .15s ease, box-shadow .15s ease; }
-  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(108,76,241,.16); }
-  .card-top { padding: 18px 20px 16px; color: #fff; display: flex; align-items: center; gap: 12px; }
+  .card { background: #fff; border: 1px solid #E4E2F2; border-radius: 22px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.07); transition: transform .15s ease, box-shadow .15s ease; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(108,76,241,.18); }
+  .card-top { padding: 18px 20px 16px; color: #fff; display: flex; align-items: center; gap: 12px; box-shadow: inset 0 -4px 0 #D7F74B; }
   .card-top .avatar { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.22); border: 2px solid rgba(255,255,255,.85); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; flex-shrink: 0; }
   .card-top .name { font-size: 18px; font-weight: 800; line-height: 1.2; }
   .card-top .owner { font-size: 13px; opacity: .85; }
-  .card-top .rank { margin-left: auto; font-size: 12px; font-weight: 800; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.5); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .card-top .rank { margin-left: auto; font-size: 12px; font-weight: 800; background: #D7F74B; color: #101828; border: none; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
   .card-body { padding: 16px 20px 20px; }
   .mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-  .mini-stat { background: #F6F7FB; border: 1px solid #EFEFF5; border-radius: 12px; padding: 12px 14px; }
+  .mini-stat { background: #F4F3FB; border: 1px solid #EAE8F6; border-radius: 16px; padding: 12px 14px; }
+  .mini-stat:first-child { background: #EFFFC4; border-color: #D7F74B; }
   .mini-stat .cap { font-size: 11px; font-weight: 700; letter-spacing: .05em; color: #8A8FA3; text-transform: uppercase; margin-bottom: 2px; }
   .mini-stat .num { font-size: 26px; font-weight: 800; line-height: 1.1; }
   .mini-stat .num small { font-size: 14px; color: #8A8FA3; font-weight: 700; }
@@ -46,36 +51,36 @@
   .wd { margin-bottom: 12px; }
   .wd .wd-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #3A3E52; margin-bottom: 6px; }
   .wd .wd-label .ok { color: #16A34A; }
-  .wd .bar-track { height: 8px; background: #EFEFF5; border-radius: 999px; overflow: hidden; }
-  .wd .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6C4CF1, #22C55E); }
+  .wd .bar-track { height: 10px; background: #101828; border-radius: 999px; overflow: hidden; }
+  .wd .bar-fill { height: 100%; border-radius: 999px; background: #D7F74B; }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
   .chip { font-size: 12px; font-weight: 700; background: #F0EDFE; color: #6C4CF1; border-radius: 999px; padding: 4px 10px; }
-  .chip.level { background: linear-gradient(135deg, #6C4CF1, #8B5CF6); color: #fff; }
+  .chip.level { background: #101828; color: #fff; }
   .pill { margin-left: auto; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #E7F8EE; color: #16A34A; white-space: nowrap; }
   .pill.stale { background: #FEF3C7; color: #B45309; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; margin-bottom: 10px; }
   .row b { font-weight: 700; }
   .row .muted { color: #8A8FA3; }
   .feed-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-  .feed-pill { font-size: 12px; font-weight: 700; background: #F0EDFE; color: #6C4CF1; border-radius: 999px; padding: 4px 10px; }
+  .feed-pill { font-size: 12px; font-weight: 700; background: #fff; border: 1px solid #E4E2F2; color: #3A3E52; border-radius: 999px; padding: 4px 10px; }
   .feed-pill .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
   .sessions { border-top: 1px solid #EFEFF5; padding-top: 10px; }
   .sessions .s-label { font-size: 11px; font-weight: 700; letter-spacing: .06em; color: #8A8FA3; text-transform: uppercase; margin-bottom: 6px; }
   .session { font-size: 13px; padding: 4px 0; }
   .session .s-top { display: flex; justify-content: space-between; }
   .session .s-top span:last-child { font-weight: 700; white-space: nowrap; }
-  .session .s-bar { height: 5px; background: #EFEFF5; border-radius: 999px; margin-top: 4px; overflow: hidden; }
-  .session .s-fill { height: 100%; background: #6C4CF1; border-radius: 999px; }
+  .session .s-bar { height: 6px; background: #101828; border-radius: 999px; margin-top: 4px; overflow: hidden; }
+  .session .s-fill { height: 100%; background: #D7F74B; border-radius: 999px; }
   .updated { font-size: 12px; color: #8A8FA3; margin-top: 12px; }
   .note { font-size: 12px; background: #FFF7E6; border: 1px solid #FDEBC8; color: #92600A; border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
   .error-card { border-color: #FECACA; }
   .banner { background: #FDE8E8; color: #991B1B; border: 1px solid #FECACA; border-radius: 12px; padding: 12px 16px; font-size: 14px; margin-bottom: 16px; display: none; }
-  .join { background: #fff; border: 1px solid #E8EAF2; border-radius: 16px; padding: 20px 22px; margin-top: 24px; }
+  .join { background: #fff; border: 1px solid #E4E2F2; border-radius: 22px; padding: 20px 22px; margin-top: 24px; box-shadow: 0 4px 16px rgba(16,24,40,.07); }
   .join h2 { font-size: 17px; margin-bottom: 10px; }
   .join ol { margin-left: 20px; font-size: 14px; line-height: 1.8; }
   .join code { background: #F0EDFE; color: #6C4CF1; padding: 1px 6px; border-radius: 6px; font-size: 13px; }
   .honest { font-size: 12px; color: #8A8FA3; margin-top: 24px; text-align: center; }
-  .workspace { display: flex; align-items: center; gap: 14px; background: #FBFAFF; border-bottom: 1px solid #EFEFF5; padding: 10px 20px; }
+  .workspace { display: flex; align-items: center; gap: 14px; background: #F4F3FB; border-bottom: 1px solid #EAE8F6; padding: 10px 20px; }
   .ws-scene { position: relative; width: 104px; height: 58px; flex-shrink: 0; }
   .ws-desk { position: absolute; left: 0; right: 0; bottom: 4px; height: 5px; background: #C9A06A; border-radius: 3px; }
   .ws-desk::before, .ws-desk::after { content: ''; position: absolute; top: 5px; width: 4px; height: 9px; background: #B08D57; border-radius: 0 0 2px 2px; }
@@ -87,7 +92,7 @@
   .ws-body { position: absolute; left: 0; bottom: 0; width: 30px; height: 18px; background: #6C4CF1; border-radius: 9px 9px 0 0; }
   .ws-laptop { position: absolute; left: 46px; bottom: 9px; width: 30px; height: 21px; }
   .ws-screen { width: 30px; height: 21px; background: #1A1D29; border-radius: 3px 3px 0 0; overflow: hidden; position: relative; }
-  .ws-screen::after { content: ''; position: absolute; inset: 3px; background: #6C4CF1; border-radius: 2px; animation: screenPulse 1.6s ease-in-out infinite; }
+  .ws-screen::after { content: ''; position: absolute; inset: 3px; background: #D7F74B; border-radius: 2px; animation: screenPulse 1.6s ease-in-out infinite; }
   .ws-coffee { position: absolute; right: 2px; bottom: 9px; width: 12px; height: 13px; opacity: 0; transition: opacity .3s; }
   .ws-cup { width: 12px; height: 11px; background: #B45309; border-radius: 2px 2px 4px 4px; margin-top: 2px; }
   .ws-steam { position: absolute; left: 3px; top: -6px; width: 2px; height: 8px; background: #C4B5FD; border-radius: 2px; opacity: 0; }
@@ -119,7 +124,7 @@
   @keyframes zFloat { 0% { transform: translate(0,0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(10px,-22px); opacity: 0; } }
   @keyframes dotBlink { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .ws-char, .ws-coin, .ws-z, .ws-steam, .ws-screen::after, .ws-dots span { animation: none !important; } }
-  .office { background: #fff; border: 1px solid #E8EAF2; border-radius: 16px; padding: 18px 20px; margin-bottom: 20px; overflow: hidden; }
+  .office { background: #fff; border: 1px solid #E4E2F2; border-radius: 22px; padding: 18px 20px; margin-bottom: 20px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.07); }
   .office-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
   .office-head h2 { font-size: 18px; font-weight: 800; }
   .office-head span { font-size: 13px; color: #8A8FA3; }
@@ -144,6 +149,9 @@
     aside { width: 100%; height: auto; position: static; padding: 16px; }
     aside nav { display: flex; gap: 4px; }
     main { padding: 16px; }
+    .hero { padding: 20px; }
+    .hero h1 { font-size: 22px; }
+    .stats { grid-template-columns: 1fr 1fr; }
   }
 </style>
 </head>
