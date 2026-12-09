@@ -416,7 +416,7 @@ window.Kantor={set:setStatus,setAll:setAll,names:setNames,
 addEventListener("message",function(ev){var m=ev.data;if(!m||typeof m!=="object")return;
  if(m.kantor==="set")setStatus(m.name,m.status);else if(m.kantor==="setAll")setAll(m.data);else if(m.kantor==="names")setNames(m.data);
  else if(m.kantor==="night")night=!!m.value;else if(m.kantor==="speed")speed=+m.value||1;
- else if(m.kantor==="stats"){STATS=m.data||{};}else if(m.kantor==="get"&&ev.source)ev.source.postMessage({kantor:"workers",data:window.Kantor.workers()},"*");});
+ else if(m.kantor==="stats"){STATS=m.data||{};}else if(m.kantor==="show"){var e=find(m.name);if(e&&e.st!=="OFF"&&e.name.charAt(0)!=="-")showCard(e);}else if(m.kantor==="get"&&ev.source)ev.source.postMessage({kantor:"workers",data:window.Kantor.workers()},"*");});
 (function(){
  if(Q.get("names"))setNames(Q.get("names").split(","));
  if(Q.get("mode")==="manual")emps.forEach(function(e){if(!e.lock){e.lock=true;e.want="KERJA";e.st="KERJA"}});
