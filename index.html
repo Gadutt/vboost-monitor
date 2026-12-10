@@ -200,7 +200,7 @@
   <div class="stats">
     <div class="stat"><div class="label">Muse Terdaftar</div><div class="value" id="stat-muses">—</div></div>
     <div class="stat"><div class="label">Total Paid Hari Ini</div><div class="value" id="stat-paid">—</div></div>
-    <div class="stat"><div class="label">Total ₽ Hari Ini</div><div class="value" id="stat-rub">—</div></div>
+    <div class="stat"><div class="label">Total Hari Ini (Rubel ₽)</div><div class="value" id="stat-rub">—</div></div>
     <div class="stat"><div class="label">Total Saldo</div><div class="value" id="stat-bal">—</div></div>
   </div>
 
@@ -307,7 +307,7 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function fmtRub(n) { return Number(n || 0).toFixed(3); }
+  function fmtRub(n) { return Number(n || 0).toLocaleString('id-ID', {minimumFractionDigits: 3, maximumFractionDigits: 3}); }
   function fmtUsd(n) { return '$' + Number(n || 0).toFixed(3); }
   function fmtTime(iso) {
     try {
@@ -446,7 +446,7 @@
       + '<div class="illu">' + illuSVG(rank) + '</div>'
       + '<div class="mini-stats">'
       + '<div class="mini-stat"><div class="cap">✓ Paid hari ini</div><div class="num">' + esc(d.paidToday) + '</div><div class="sub">task selesai</div></div>'
-      + '<div class="mini-stat"><div class="cap">Total ₽ hari ini</div><div class="num">' + fmtRub(d.rupiahToday) + ' <small>₽</small></div><div class="sub">penghasilan hari ini</div></div>'
+      + '<div class="mini-stat"><div class="cap">Total hari ini (Rubel ₽)</div><div class="num">' + fmtRub(d.rupiahToday) + ' <small>₽</small></div><div class="sub">penghasilan hari ini · Rubel Rusia, bukan Rupiah</div></div>'
       + '</div>'
       + '<div class="wd"><div class="wd-label"><span>Saldo ' + fmtUsd(d.balanceUsd) + ' / min WD $0.24</span>' + wdLabel + '</div><div class="bar-track"><div class="bar-fill" style="width:' + wdPct + '%"></div></div></div>'
       + '<div class="chips"><span class="chip level">★ Level ' + esc(d.level) + '</span>' + stalePill(d.updatedAt) + '</div>'
